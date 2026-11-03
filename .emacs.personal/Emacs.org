@@ -63,6 +63,7 @@
   - [[#eglot][eglot]]
   - [[#use-ruff-formatter-for-lintingformatting][Use ruff-formatter for linting/formatting]]
   - [[#use-uv-for-virtual-environment-management][Use uv for virtual environment management]]
+  - [[#switch-from-uv-mode-to-uvel][Switch from uv-mode to uv.el]]
   - [[#tell-tramp-to-use-the-remote-path-if-using-tramp][Tell TRAMP to use the remote PATH (if using TRAMP)]]
 - [[#yaml-mode][YAML mode]]
 - [[#eglot-old-version---to-remove][Eglot (old version - to remove)]]
@@ -1318,6 +1319,24 @@ ruff-formatter allows you to call the CLI version of ruff as standalone. There i
     ;; Optional: If you switch environments or run 'uv sync' while a file is open,
     ;; this hook ensures Eglot automatically restarts to pick up the changes.
     (add-hook 'uv-mode-post-activate-hook #'eglot-reconnect))
+#+end_src
+
+** Switch from uv-mode to uv.el
+#+begin_src emacs-lisp
+  (use-package uv
+    :straight (:host github :repo "borgstad/uv.el" :type git)
+    :commands uv
+    :hook ((python-mode . uv-mode)
+  	 (python-ts-mode . uv-mode))
+    :bind ("C-c u" . uv)
+    :config
+    ;; Monorepo safety: Prioritize the buffer's immediate directory if a .venv exists.
+    ;; This prevents uv.el from climbing out of a sub-package and into the monorepo root.
+    (advice-add 'uv-project-root :around
+  	      (lambda (orig-fun &rest args)
+  		(if (file-directory-p (expand-file-name ".venv" default-directory))
+  		    default-directory
+  		  (apply orig-fun args)))))
 #+end_src
 
 ** Tell TRAMP to use the remote PATH (if using TRAMP)
