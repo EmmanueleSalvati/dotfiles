@@ -80,6 +80,7 @@
 - [[#winum][Winum]]
 - [[#latex][LaTeX]]
 - [[#copilot][Copilot]]
+- [[#claude-code-ide][Claude code ide]]
 - [[#sly-lisp][Sly LISP]]
   - [[#use-roswell][Use Roswell]]
 - [[#ess---r][ESS - R]]
@@ -1558,6 +1559,14 @@ to complete words and fails to find it.
     :after (request org markdown-mode))
 #+end_src
 
+* Claude code ide
+#+begin_src emacs-lisp
+  (use-package claude-code-ide
+    :straight (:type git :host github :repo "manzaltu/claude-code-ide.el")
+    :bind ("C-c C-'" . claude-code-ide-menu) ; Set your favorite keybinding
+    :config
+    (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
+#+end_src
 * Sly LISP
 
 #+begin_src emacs-lisp
